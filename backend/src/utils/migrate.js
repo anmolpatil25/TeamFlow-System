@@ -40,9 +40,16 @@ async function run() {
       const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
       console.log(`apply: ${file}`);
       // mysql2 supports multiple statements only if enabled; migrations files
-      // may contain several CREATE TABLE statements separated by `;`
-      const statements = sql
-        .split(/;\s*\n/)
+      // may contain several CREATE TABLE statements separated by `;`.
+      // Strip "-- ..." comments first (including ones trailing right after a
+      // statement's semicolon) so they can't accidentally glue two
+      // statements together when split.
+      const withoutComments = sql
+        .split('\n')
+        .map((line) => line.replace(/--.*$/, ''))
+        .join('\n');
+      const statements = withoutComments
+        .split(';')
         .map((s) => s.trim())
         .filter(Boolean);
       for (const statement of statements) {
