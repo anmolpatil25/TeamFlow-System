@@ -1,0 +1,142 @@
+digraph ERD {
+  rankdir=LR;
+  graph [fontname="Helvetica", nodesep=0.6, ranksep=1.0, bgcolor="white"];
+  node [shape=plaintext, fontname="Helvetica"];
+  edge [fontname="Helvetica", fontsize=10, color="#5F5E5A"];
+
+  users [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#185FA5" ALIGN="CENTER"><FONT COLOR="white"><B>users</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">name, email</TD></TR>
+      <TR><TD ALIGN="LEFT">platform_role</TD></TR>
+      <TR><TD ALIGN="LEFT">availability</TD></TR>
+    </TABLE>>];
+
+  projects [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#0F6E56" ALIGN="CENTER"><FONT COLOR="white"><B>projects</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">key_prefix, name</TD></TR>
+      <TR><TD ALIGN="LEFT">status</TD></TR>
+      <TR><TD ALIGN="LEFT">FK owner_id -&gt; users</TD></TR>
+    </TABLE>>];
+
+  project_members [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#0F6E56" ALIGN="CENTER"><FONT COLOR="white"><B>project_members</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK project_id, FK user_id</TD></TR>
+      <TR><TD ALIGN="LEFT">role (owner/maintainer/</TD></TR>
+      <TR><TD ALIGN="LEFT">contributor/viewer)</TD></TR>
+    </TABLE>>];
+
+  tasks [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#534AB7" ALIGN="CENTER"><FONT COLOR="white"><B>tasks</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK project_id (home)</TD></TR>
+      <TR><TD ALIGN="LEFT">task_number, title</TD></TR>
+      <TR><TD ALIGN="LEFT">status, priority</TD></TR>
+      <TR><TD ALIGN="LEFT">FK assignee_id, reporter_id</TD></TR>
+    </TABLE>>];
+
+  task_dependencies [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#534AB7" ALIGN="CENTER"><FONT COLOR="white"><B>task_dependencies</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK task_id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK depends_on_task_id</TD></TR>
+      <TR><TD ALIGN="LEFT">dependency_type</TD></TR>
+    </TABLE>>];
+
+  task_project_links [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#534AB7" ALIGN="CENTER"><FONT COLOR="white"><B>task_project_links</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK task_id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK project_id (secondary)</TD></TR>
+    </TABLE>>];
+
+  reviews [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#D85A30" ALIGN="CENTER"><FONT COLOR="white"><B>reviews</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK task_id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK reviewer_id</TD></TR>
+      <TR><TD ALIGN="LEFT">status, round_number</TD></TR>
+      <TR><TD ALIGN="LEFT">due_at (SLA)</TD></TR>
+    </TABLE>>];
+
+  incidents [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#993C1D" ALIGN="CENTER"><FONT COLOR="white"><B>incidents</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK project_id</TD></TR>
+      <TR><TD ALIGN="LEFT">severity, status</TD></TR>
+      <TR><TD ALIGN="LEFT">FK reported_by, owner_id</TD></TR>
+    </TABLE>>];
+
+  incident_notes [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#993C1D" ALIGN="CENTER"><FONT COLOR="white"><B>incident_notes</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK incident_id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK author_id</TD></TR>
+      <TR><TD ALIGN="LEFT">note_type, content</TD></TR>
+    </TABLE>>];
+
+  incident_tasks [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#993C1D" ALIGN="CENTER"><FONT COLOR="white"><B>incident_tasks</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK incident_id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK task_id</TD></TR>
+    </TABLE>>];
+
+  notifications [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#993556" ALIGN="CENTER"><FONT COLOR="white"><B>notifications</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK user_id</TD></TR>
+      <TR><TD ALIGN="LEFT">event_type, entity_type/id</TD></TR>
+      <TR><TD ALIGN="LEFT">channel, read_at</TD></TR>
+    </TABLE>>];
+
+  attachments [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#5F5E5A" ALIGN="CENTER"><FONT COLOR="white"><B>attachments</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">entity_type/id</TD></TR>
+      <TR><TD ALIGN="LEFT">storage_key</TD></TR>
+      <TR><TD ALIGN="LEFT">FK uploaded_by</TD></TR>
+    </TABLE>>];
+
+  audit_logs [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#5F5E5A">
+      <TR><TD BGCOLOR="#5F5E5A" ALIGN="CENTER"><FONT COLOR="white"><B>audit_logs</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK actor_id</TD></TR>
+      <TR><TD ALIGN="LEFT">entity_type/id, action</TD></TR>
+      <TR><TD ALIGN="LEFT">before/after_state</TD></TR>
+    </TABLE>>];
+
+  users -> projects [label="  owns  1—N"];
+  users -> project_members [label="  1—N"];
+  projects -> project_members [label="  1—N"];
+  projects -> tasks [label="  home project  1—N"];
+  users -> tasks [label="  assignee/reporter"];
+  tasks -> task_dependencies [label="  1—N (task_id)"];
+  tasks -> task_dependencies [label="  1—N (depends_on)"];
+  tasks -> task_project_links [label="  1—N"];
+  projects -> task_project_links [label="  1—N (secondary)"];
+  tasks -> reviews [label="  1—N"];
+  users -> reviews [label="  reviewer/requester"];
+  projects -> incidents [label="  1—N"];
+  incidents -> incident_notes [label="  1—N"];
+  incidents -> incident_tasks [label="  1—N"];
+  tasks -> incident_tasks [label="  1—N"];
+  users -> notifications [label="  1—N"];
+  users -> attachments [label="  uploaded_by"];
+  users -> audit_logs [label="  actor"];
+}

@@ -1,0 +1,29 @@
+digraph TaskLifecycle {
+  rankdir=LR;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.8, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#EEEDFE", color="#534AB7", margin="0.2,0.12"];
+  edge [fontname="Helvetica", fontsize=9, color="#5F5E5A"];
+
+  backlog [label="backlog"];
+  ready [label="ready"];
+  in_progress [label="in_progress"];
+  in_review [label="in_review", fillcolor="#FAECE7", color="#993C1D"];
+  blocked [label="blocked", fillcolor="#FAEEDA", color="#854F0B"];
+  done [label="done", fillcolor="#EAF3DE", color="#3B6D11"];
+  cancelled [label="cancelled", fillcolor="#F1EFE8", color="#5F5E5A"];
+
+  backlog -> ready;
+  ready -> in_progress [label="  assertCanStart()\n  passes"];
+  ready -> blocked [label="  dependency\n  conflict"];
+  blocked -> ready [label="  blocker done"];
+  in_progress -> in_review [label="  review\n  requested"];
+  in_review -> done [label="  approved"];
+  in_review -> in_progress [label="  changes\n  requested"];
+  in_review -> in_review [label="  reviewer\n  unavailable /\n  SLA breach\n  -> reassign"];
+
+  backlog -> cancelled [style=dashed];
+  ready -> cancelled [style=dashed];
+  in_progress -> cancelled [style=dashed];
+  blocked -> cancelled [style=dashed];
+  in_review -> cancelled [style=dashed];
+}

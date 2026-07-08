@@ -1,0 +1,57 @@
+digraph Architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.7, bgcolor="white", compound=true];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, margin="0.25,0.15"];
+  edge [fontname="Helvetica", fontsize=10, color="#5F5E5A"];
+
+  clients [label="Web / mobile clients", fillcolor="#F1EFE8", color="#888780"];
+
+  subgraph cluster_api {
+    label="TeamFlow API (modular monolith - Node.js / Express)";
+    style="rounded,dashed";
+    color="#888780";
+    fontsize=12;
+
+    gateway [label="Express app\n(auth, RBAC, rate limit)", fillcolor="#E6F1FB", color="#185FA5"];
+
+    subgraph cluster_modules {
+      label="Domain modules (same process, separate route/service files)";
+      style="rounded";
+      color="#B4B2A9";
+      fontsize=10;
+      m_projects [label="Projects &\nMembership", fillcolor="#EAF3DE", color="#3B6D11"];
+      m_tasks [label="Tasks &\nDependencies", fillcolor="#EEEDFE", color="#534AB7"];
+      m_reviews [label="Reviews", fillcolor="#FAECE7", color="#993C1D"];
+      m_incidents [label="Incidents", fillcolor="#FAECE7", color="#993C1D"];
+      m_reports [label="Reporting", fillcolor="#F1EFE8", color="#5F5E5A"];
+    }
+
+    job [label="Scheduled job\n(review SLA escalation)", fillcolor="#FAEEDA", color="#854F0B"];
+  }
+
+  db [label="MySQL 8\n(relational store of record)", shape=cylinder, fillcolor="#E6F1FB", color="#185FA5"];
+  objstore [label="Object storage (S3-compatible)\nattachments only", shape=cylinder, fillcolor="#F1EFE8", color="#888780"];
+  notif [label="notifications table\n(polled by clients / future WS push)", fillcolor="#FBEAF0", color="#993556"];
+
+  clients -> gateway [label="  HTTPS / JSON"];
+  gateway -> m_projects;
+  gateway -> m_tasks;
+  gateway -> m_reviews;
+  gateway -> m_incidents;
+  gateway -> m_reports;
+
+  m_projects -> db [label="  SQL"];
+  m_tasks -> db [label="  SQL"];
+  m_reviews -> db [label="  SQL"];
+  m_incidents -> db [label="  SQL"];
+  m_reports -> db [label="  read-heavy SQL"];
+
+  m_tasks -> notif [label="  writes on event"];
+  m_reviews -> notif [label="  writes on event"];
+  m_incidents -> notif [label="  writes on event"];
+  job -> db [label="  scans due_at"];
+  job -> notif [label="  writes escalation"];
+
+  m_tasks -> objstore [label="  attachment pointers", style=dashed];
+  m_incidents -> objstore [label="  attachment pointers", style=dashed];
+}
